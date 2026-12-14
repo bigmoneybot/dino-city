@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>dino.city | a tiny town of real dinosaurs</title>
+<meta name="description" content="Stroll through Dino City and click each resident to learn real facts about their species.">
+<meta name="theme-color" content="#7fd1ff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='36' rx='22' ry='26' fill='%23ffd23f' stroke='%232a1838' stroke-width='5'/%3E%3Cpath d='M16 34 l8 -8 l8 8 l8 -8 l8 8' fill='none' stroke='%232a1838' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="viewport" aria-label="Dino City street">
+  <div class="sun" aria-hidden="true"><svg viewBox="0 0 200 200" width="100%" height="100%"><g class="rays" stroke="#2a1838" stroke-width="5" stroke-linecap="round"><path d="M100 6 V26 M100 174 V194 M6 100 H26 M174 100 H194 M34 34 L48 48 M152 152 L166 166 M166 34 L152 48 M48 152 L34 166"/></g><circle cx="100" cy="100" r="52" fill="#ffd23f" stroke="#2a1838" stroke-width="6"/><path d="M80 96 q6 -8 12 0 M110 96 q6 -8 12 0 M86 116 q14 12 28 0" fill="none" stroke="#2a1838" stroke-width="5" stroke-linecap="round"/><circle cx="76" cy="112" r="8" fill="#ff7aa2" opacity=".55"/><circle cx="126" cy="112" r="8" fill="#ff7aa2" opacity=".55"/></svg></div>
+  <div id="stage"></div>
+</div>
+
+<header class="hud hud-top">
+  <div class="wordmark" aria-label="dino.city">dino<span>.</span>city</div>
+  <div class="hud-right">
+    <button class="btn btn-small" id="guide-btn" aria-haspopup="dialog">Field Guide <b id="guide-count">0/7</b></button>
+    <button class="btn btn-small btn-round" id="mute-btn" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="sp" d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="wv" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="xx" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+
+<button class="nav nav-l" id="nav-l" aria-label="Walk left"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button class="nav nav-r" id="nav-r" aria-label="Walk right"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+<div class="hud hud-bottom">
+  <p id="hint" class="hint" role="status">Drag, scroll or use the arrow keys to wander. Click a dinosaur to say hi.</p>
+  <nav id="map" class="map" aria-label="Town map"><div class="track"><div class="win" id="map-win"></div></div></nav>
+</div>
+
+<aside id="card" class="card" role="dialog" aria-labelledby="card-name" hidden>
+  <button class="x" id="card-x" aria-label="Close and go back to town">&#10005;</button>
+  <div class="card-top">
+    <div class="portrait" id="portrait" aria-hidden="true"></div>
+    <div class="who">
+      <h2 id="card-name"></h2>
+      <p class="say" id="card-say"></p>
+      <p class="job" id="card-job"></p>
+      <span class="stamp" id="stamp" hidden>New sticker!</span>
+    </div>
+  </div>
+  <div class="bubble" id="bubble"><p id="bubble-text" aria-live="polite"></p></div>
+  <div class="steps"><span id="count" class="count"></span><div class="dots" id="dots"></div></div>
+  <dl class="meta" id="meta"></dl>
+  <div class="actions"><button class="btn btn-main" id="next"></button></div>
+  <details class="sources"><summary>Where these facts come from</summary><ul id="sources"></ul></details>
+</aside>
+
+<div id="guide" class="guide" role="dialog" aria-modal="true" aria-labelledby="guide-title" hidden>
+  <div class="guide-panel">
+    <button class="x" id="guide-x" aria-label="Close field guide">&#10005;</button>
+    <h2 id="guide-title">Field Guide</h2>
+    <p class="guide-sub" id="guide-sub"></p>
+    <div class="stickers" id="stickers"></div>
+    <p class="fine">Facts are checked against museum and journal sources, linked on each dinosaur's card. Science changes, and a few of these topics (like whether Spinosaurus swam) are still debated.</p>
+  </div>
+</div>
+
+<div id="win" class="win-screen" role="dialog" aria-labelledby="win-title" hidden>
+  <div class="win-panel">
+    <h2 id="win-title">You met everyone!</h2>
+    <p>All 7 residents of Dino City are in your Field Guide. Come back anytime, there are always more streets to build.</p>
+    <button class="btn btn-main" id="win-ok">Keep exploring</button>
+  </div>
+</div>
+
+<div id="title" class="title" role="dialog" aria-label="Start">
+  <div class="title-inner">
+    <div class="parade" aria-hidden="true"></div>
+    <h1 class="logo"><span>dino</span><i>.</i><span>city</span></h1>
+    <p class="tag-line">A tiny town where everybody is a dinosaur.</p>
+    <div class="loader" id="loader" aria-hidden="true"><div class="bar"><div class="fill" id="loader-fill"></div></div><span id="loader-pct">Loading... 0%</span></div>
+    <button class="btn btn-main btn-xl" id="play" hidden>PLAY</button>
+    <p class="fine">Sound on for the full experience.</p>
+  </div>
+</div>
+
+<script src="js/art.js"></script>
+<script src="js/data.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
